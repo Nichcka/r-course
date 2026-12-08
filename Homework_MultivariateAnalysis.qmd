@@ -1,0 +1,576 @@
+---
+title: "Домашнее задание: Многомерный анализ данных"
+subtitle: "Метаболический синдром - применение PCA и методов кластеризации"
+author: "Потапенко Евгений"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    theme: flatly
+    highlight-style: tango
+    code-fold: show
+    number-sections: true
+  pdf:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+lang: ru
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 8, fig.height = 6, fig.align = 'center')
+```
+
+```{r load-libraries, include=FALSE}
+# Загрузка необходимых библиотек
+if (!require("dplyr")) install.packages("dplyr"); library(dplyr)
+if (!require("data.table")) install.packages("data.table"); library(data.table)
+if (!require("tidyverse")) install.packages("tidyverse"); library(tidyverse)
+if (!require("GGally")) install.packages("GGally"); library(GGally)
+if (!require("umap")) install.packages("umap"); library(umap)
+if (!require("factoextra")) install.packages("factoextra"); library(factoextra)
+if (!require("pheatmap")) install.packages("pheatmap"); library(pheatmap)
+if (!require("gridExtra")) install.packages("gridExtra"); library(gridExtra)
+
+theme_set(theme_bw())
+set.seed(42)
+```
+
+# Введение
+
+## О датасете
+
+В этом домашнем задании мы будем работать с датасетом **Metabolic Syndrome**, содержащим клинические и биохимические показатели пациентов. 
+
+**Метаболический синдром** - это комплекс взаимосвязанных нарушений обмена веществ, включающий ожирение, инсулинорезистентность, дислипидемию и артериальную гипертензию. Этот синдром значительно повышает риск развития сердечно-сосудистых заболеваний и диабета 2 типа.
+
+Датасет включает следующие показатели:
+
+- **Антропометрические данные**: возраст, окружность талии, ИМТ
+- **Метаболические показатели**: уровень глюкозы, триглицеридов, холестерина (HDL)
+- **Биохимические маркеры**: альбумин в моче (UrAlbCr)
+- **Социально-экономический статус**: уровень дохода (Его мы не будем использовать в анализе)
+
+Цель работы - применить методы многомерного анализа (PCA) и кластеризации для выявления структуры данных и классификации пациентов по наличию метаболического синдрома.
+
+## Задачи домашнего задания
+
+1. Провести исследовательский анализ данных (EDA)
+2. Выполнить предобработку и масштабирование данных
+3. Применить методы снижения размерности (PCA, UMAP)
+4. Определить оптимальное количество главных компонент
+5. Интерпретировать результаты PCA
+6. Применить методы кластеризации (иерархическая, K-means)
+7. Сравнить качество кластеризации различными методами
+
+# Загрузка и подготовка данных
+
+## Загрузка датасета
+
+Зарегистрируйтесь на платформе Kaggle и скачайте датасет:
+[Metabolic Syndrome Dataset](https://www.kaggle.com/datasets/antimoni/metabolic-syndrome)
+
+```{r load-data}
+file <- 'data/Metabolic Syndrome.csv' # Обозначьте актуальный путь к файлу
+# Загрузка данных
+data <- fread(file) |> 
+  select(-seqn, -Sex, -Marital, -Race, -Albuminuria, -Income)
+
+# Удаление пропущенных значений
+data <- data |> na.omit()
+
+# Сохранение целевой переменной
+target <- data$MetabolicSyndrome |> as.factor()
+data$MetabolicSyndrome <- NULL
+
+# Проверка размерности
+cat("Размер датасета:", nrow(data), "наблюдений,", ncol(data), "переменных\n\n")
+cat("Распределение классов:\n")
+table(target)
+```
+
+# Исследовательский анализ данных (EDA)
+
+## Визуализация взаимосвязей между переменными
+
+Для комплексного анализа взаимосвязей между всеми переменными используем функцию `ggpairs()`, которая строит матрицу диаграмм рассеяния, гистограмм и коэффициентов корреляции.
+
+```{r ggpairs-initial, fig.width=12, fig.height=12}
+ggpairs(data, progress = FALSE)
+```
+
+### Вопрос 1: Анализ распределений
+
+**Вопрос:** Какие переменные имеют правостороннюю асимметрию (скошены вправо, имеют длинный хвост вправо)?
+
+**Ответ:** Больше всего ассиметрии у *UrAlbCr* (соотношение альбумин/креатинин в моче), т.к. почти все значения сосредоточены вокруг нуля, а отдельные наблюдения доходят до 4500. *Triglycerides* имеет самый длинный хвост вправо (в основном наблюдения от 0 до 300, но хвост до 1500). *BloodGlucose* тоже имеет сильную ассиметрию. HDL, BMI и WaistCirc имеют ассиметрию уже слабее. UricAcid самое нормальное распределение из всех. Age не имеет ассиметрии.  
+
+# Предобработка данных
+
+## Логарифмирование переменных
+
+Для переменных с сильной правосторонней асимметрией применяем логарифмическое преобразование, которое помогает:
+- Нормализовать распределение
+- Уменьшить влияние выбросов
+- Стабилизировать дисперсию
+
+Применяем `log1p()` (логарифм с добавлением 1), чтобы избежать проблем с нулевыми значениями:
+
+**Что нужно сделать:** переменная `UrAlbCr` в коде ниже уже прологарифмирована. По графику `ggpairs()` из предыдущего раздела выберите **ещё две переменные с самой сильной правосторонней асимметрией** (самый длинный правый хвост по сравнению с шириной основного пика) и прологарифмируйте их тоже. Остальные переменные не преобразуйте, чтобы результаты были сравнимы.
+
+```{r log-transform}
+# Логарифмируем UrAlbCr (переменную с наиболее выраженной асимметрией)
+data$UrAlbCr <- data$UrAlbCr |> log1p()
+
+# Ваш код здесь: замените ____ на названия двух переменных
+data$`Triglycerides` <- data$`Triglycerides` |> log1p()
+data$`BloodGlucose` <- data$`BloodGlucose` |> log1p()
+```
+
+## Масштабирование данных
+
+Для корректной работы методов многомерного анализа необходимо стандартизировать данные (масштабирование к нулевому среднему и единичной дисперсии).
+
+```{r scale-data}
+# Центрирование (среднее = 0) и шкалирование (SD = 1)
+data_scale <- data |> scale(center = TRUE, scale = TRUE)
+```
+
+### Вопрос 2: Идентификация аутлайеров
+
+**Вопрос:** Какие переменные имеют аутлайеры (выбросы > 3SD или < -3SD)? Отразите диапазон (range) каждой переменной в шкалированном датасете в виде таблицы/матрицы.
+
+```{r outliers-table}
+# ±3 SD
+outliers_table <- data.frame(
+  Min = apply(data_scale, 2, min),
+  Max = apply(data_scale, 2, max),
+  N_below_3SD = colSums(data_scale < -3),
+  N_above_3SD = colSums(data_scale >  3)
+) |>
+  mutate(Has_outliers = N_below_3SD + N_above_3SD > 0) |>
+  round(2)
+
+outliers_table
+```
+
+**Ответ:** Аутлайеры есть у всех переменных, кроме Age. 
+
+WaistCirc [−2.59; 4.78] у него 17 аутлайеров > +3 SD
+
+BMI [−2.33; 6.09] у него 29 аутлайеров > +3 SD
+
+UrAlbCr [−1.40; 5.69] у него 54 аутлайеров > +3 SD
+
+UricAcid [−2.57; 4.07] у него 14 аутлайеров > +3 SD
+
+BloodGlucose [−4.26; 5.66] у него 65 аутлайеров > +3 SD и 2 аутлайера < −3 SD
+
+HDL [−2.62; 6.44] у него 16 аутлайеров > +3 SD
+
+Triglycerides [−2.57; 4.91] у него 18 аутлайеров > +3 SD
+
+Больше всего выбросов у BloodGlucose (67) и UrAlbCr (54). Самые экстремальные значения по величине у HDL (до 6.44 SD) и BMI (до 6.09 SD).
+
+## Замена аутлайеров
+
+Для уменьшения влияния экстремальных значений примените замену значений >3SD на 3 и <-3SD на -3:
+
+```{r winsorize}
+data_scale_out <- data_scale
+data_scale_out[data_scale_out >  3] <-  3
+data_scale_out[data_scale_out < -3] <- -3
+```
+
+## Визуализация обработанных данных ggpairs
+
+```{r ggpairs-scaled, fig.width=12, fig.height=12}
+data_scale_out |>
+  as.data.frame() |>
+  ggpairs(progress = FALSE)
+```
+
+# Метод главных компонент (PCA)
+
+## Применение PCA
+
+Метод главных компонент (PCA) - это линейное преобразование данных в новую систему координат, где:
+- Первая главная компонента объясняет максимальную долю вариации
+- Каждая последующая компонента объясняет максимум оставшейся вариации
+- Все компоненты ортогональны (некоррелированы) друг другу
+
+```{r pca-application}
+pca_result <- prcomp(data_scale_out,
+                     center = FALSE,
+                     scale. = FALSE)
+```
+
+## Биплот: визуализация PCA
+
+Биплот одновременно показывает:
+- **Наблюдения** (пациенты) - точки, окрашенные по диагнозу
+- **Переменные** - стрелки, указывающие направление максимального изменения
+
+Постройте биплот используя fviz_pca_biplot(). Окрасьте точки по переменной target (диагноз)
+
+```{r biplot-1, fig.width=5, fig.height=5}
+fviz_pca_biplot(pca_result,
+                geom = "point",
+                col.ind = target,
+                palette = c("#E6C65C", "#99301F"),
+                alpha.ind = 0.5,
+                col.var = "#6EA4B1",
+                repel = TRUE,
+                legend.title = "MetSyn",
+                title = "PCA биплот")
+
+fviz_contrib(pca_result, choice = "var", axes = 1)
+fviz_contrib(pca_result, choice = "var", axes = 2) 
+```
+
+### Вопрос 3: Интерпретация биплота
+
+**Вопрос 3.1:** Какие две переменные вносят наибольший вклад в PC2?
+
+**Ответ:**  Самые длинные стрелки у Age и UrAlbCr
+
+
+**Вопрос 3.2:** Какие три переменные вносят наибольший вклад в PC1?
+
+
+**Ответ:**  Самые длинные стрелки у WaistCirc, BMI и Triglycerides
+
+
+**Вопрос 3.3:** Опишите, как в пространстве главных компонент разделяются наблюдения на основе диагноза. Какие 5 переменных вносят наибольший вклад в разделение пациентов с метаболическим синдромом и без него?
+
+
+**Ответ:**  Пациенты разделяются в основном вдоль PC1. Без метаболического синдрома (0) располагаются слева, с синдромом (1) справа. Обе группы распределены по вертикали одинаково, поэтому PC2 почти не участвует в разделении. В центре, около PC1 ≈ 0–1, группы заметно перекрываются.
+
+
+
+### Вопрос 4: Объясненная вариация
+
+**Вопрос 4.1:** Сколько главных компонент необходимо для объяснения 90% вариации исходного датасета?
+
+```{r cumsum}
+# Краткая информация
+summary(pca_result)
+```
+
+**Ответ:** Для перехода 90% нужны 6 главных компонент. 
+
+
+**Вопрос 4.2:** Какой процент вариации объясняют первые 3 главные компоненты? 
+
+**Ответ:**  67.08%
+
+
+# Выбор оптимального числа компонент
+
+## Метод локтя (Scree Plot)
+
+Метод локтя помогает определить, после какой компоненты добавление новых компонент дает незначительный прирост объясненной вариации.
+
+```{r scree-plot, fig.width=10, fig.height=6}
+fviz_eig(pca_result, 
+         addlabels = TRUE,
+         ncp = 10,
+         main = "Scree plot: доля объясненной дисперсии")
+```
+
+### Вопрос 5: Метод локтя
+
+**Вопрос:** Используя метод локтя, определите оптимальное количество главных компонент. Какой процент вариации они объясняют?
+
+**Ответ:** 2 компоненты, они объясняют 53.3% вариации (36.5% + 16.9%). Излом графика приходится на PC2.
+
+
+## Метод Кайзера
+
+Метод Кайзера (Kaiser criterion) основан на собственных значениях (eigenvalues). 
+```{r kaiser-method}
+eigenvalues = pca_result$sdev ^ 2
+names(eigenvalues) = paste0("PC", 1:length(eigenvalues))
+
+eigenvalues |> round(2)
+```
+
+### Вопрос 6: Метод Кайзера
+
+**Вопрос:** Сколько главных компонент метод Кайзера рекомендует использовать для дальнейшего анализа?
+
+**Ответ:**  3 компоненты. Собственное значение больше 1 только у PC1, PC2 и PC3.
+
+
+**Практические рекомендации:**
+
+1. **Цель анализа имеет значение:**
+   - Для **кластеризации** часто достаточно 3-4 компонент, объясняющих основные паттерны
+   - Для **предсказательного моделирования** (например, линейной регрессии) может потребоваться больше компонент
+   - Для **визуализации** обычно используют 2-3 компоненты
+
+2. **Сложность данных:**
+   - В нашем датасете относительно простая структура (~10 переменных)
+   - В более сложных датасетах (>50 переменных) может потребоваться больше компонент
+
+3. **Эмпирическая проверка:**
+   - Оптимальное количество компонент можно проверить, оценивая качество последующей кластеризации
+   - В данном задании мы проверим различные варианты
+
+**Для нашего анализа:** Мы будем исследовать варианты с разным количеством компонент и выберем оптимальное на основе качества кластеризации.
+
+
+# Интерпретация главных компонент
+
+## Корреляции переменных с главными компонентами
+
+Для понимания биологического смысла главных компонент необходимо проанализировать, какие исходные переменные вносят наибольший вклад в каждую компоненту.
+
+Вычислите корреляции между исходными переменными и главными компонентами. Создайте тепловую карту используя pheatmap().
+
+```{r var-correlation, fig.width=6, fig.height=3}
+var_cor <- cor(data_scale_out, pca_result$x)
+
+pheatmap(var_cor,
+         cluster_rows = TRUE,
+         cluster_cols = FALSE,
+         display_numbers = TRUE,
+         number_format = "%.2f",
+         fontsize_number = 7,
+         color = colorRampPalette(c("blue", "white", "red"))(100),
+         breaks = seq(-1, 1, length.out = 101),
+         main = "Корреляция переменных с главными компонентами")
+```
+
+### Вопрос 7: Интерпретация компонент
+
+**Вопрос:** Какие две переменные наиболее сильно коррелируют с каждой из первых трех главных компонент (PC1, PC2, PC3)?
+
+**Ответ:** 
+    
+    PC1:
+    - Переменная 1: WaistCirc (корреляция: 0.87)
+    - Переменная 2: BMI (корреляция: 0.79)
+    
+    PC2:
+    - Переменная 1: Age (корреляция: 0.80)
+    - Переменная 2: UrAlbCr (корреляция: 0.59)
+    
+    PC3:
+    - Переменная 1: Triglycerides (корреляция: 0.58)
+    - Переменная 2: BMI (корреляция: −0.53)
+
+
+# Кластеризация
+
+## Иерархическая кластеризация
+
+
+Примените иерархическую кластеризацию, постройте матрицу сопряженности и оцените совпадение предсказанных классов и диагноза с помощью Хи-квадрата.
+
+```{r hierarchical-optimization}
+####################### Параметры
+numPCs = 1 #1:6
+distMethod = 'euclidean' # 'euclidean'/'manhattan'
+hclustMethod = 'ward.D2'# 'complete'/'ward.D2'/'average'
+#######################
+
+
+PCs = pca_result$x[,1:numPCs]
+
+
+hclust_pc6 <-
+    PCs |>
+    dist(method = distMethod) |>
+    hclust(method = hclustMethod)
+
+
+hclusters_pc6_2 <- cutree(hclust_pc6, 2)
+
+# Посчитаем матрицу сопряженности
+contingency_table <- table(Кластер = hclusters_pc6_2, Диагноз = target)
+contingency_table
+
+chi2_test <- chisq.test(contingency_table)
+print(chi2_test)
+```
+
+### Подбор оптимальных параметров
+
+Протестируйте различные комбинации и выберите ту которая даёт лучшую кластеризацию на основне Хи-квадрата:  
+  - Количество главных компонент: 1-6 (**numPCs**)  
+  - Метрики расстояния: euclidean, manhattan (**distMethod**)  
+  - Методы связывания: ward.D2, complete, average (**hclustMethod**)  
+Сведите все комбинации в одну таблицу: число компонент, метрика, метод, Хи-квадрат.
+
+```{r}
+# Все комбинации параметров
+hclust_grid <- expand.grid(
+  numPCs = 1:6,
+  distMethod = c("euclidean", "manhattan"),
+  hclustMethod = c("ward.D2", "complete", "average"),
+  stringsAsFactors = FALSE
+)
+
+# Для каждой комбинации — кластеризация на 2 кластера и Хи-квадрат
+hclust_grid$ChiSq <- mapply(function(n, d, h) {
+  PCs <- pca_result$x[, 1:n, drop = FALSE]
+  cl  <- PCs |> dist(method = d) |> hclust(method = h) |> cutree(2)
+  chisq.test(table(cl, target))$statistic
+}, hclust_grid$numPCs, hclust_grid$distMethod, hclust_grid$hclustMethod)
+
+hclust_grid <- hclust_grid |>
+  mutate(ChiSq = round(ChiSq, 2)) |>
+  arrange(desc(ChiSq))
+
+hclust_grid
+
+# Лучшая комбинация
+best_h <- hclust_grid[1, ]
+best_h
+
+```
+
+и
+### Визуализация иерархической кластеризации
+
+Создайте тепловую карту с иерархической кластеризацией. Используйте оптимальные параметры. Добавьте аннотацию с диагнозами.
+
+```{r heatmap-hierarchical, fig.width=4, fig.height=5}
+PCs_best <- pca_result$x[, 1:best_h$numPCs, drop = FALSE]
+row.names(PCs_best) <- paste0("obs", 1:nrow(PCs_best))
+
+# Кластеры лучшей иерархической модели
+hclusters_best <- PCs_best |>
+  dist(method = best_h$distMethod) |>
+  hclust(method = best_h$hclustMethod) |>
+  cutree(2)
+
+annotation_row <- data.frame(
+  Diagnosis = target,
+  Clusters  = paste0("C", hclusters_best),
+  row.names = row.names(PCs_best)
+)
+
+ann_colors <- list(
+  Diagnosis = c("0" = "#29376C", "1" = "#99301F"),
+  Clusters  = c("C1" = "#6EA4B1", "C2" = "#E6C65C")
+)
+
+pheatmap(PCs_best,
+         cluster_rows = TRUE,
+         cluster_cols = best_h$numPCs > 1,     # одну колонку кластеризовать нельзя
+         clustering_distance_rows = best_h$distMethod,
+         clustering_method = best_h$hclustMethod,
+         cutree_rows = 2,
+         show_rownames = FALSE,
+         annotation_row = annotation_row,
+         annotation_colors = ann_colors,
+         main = paste0("HC: ", best_h$numPCs, " PC, ",
+                       best_h$distMethod, ", ", best_h$hclustMethod))
+
+```
+
+## K-means кластеризация
+
+Теперь сравним результаты с методом K-means, который использует другой подход к кластеризации.
+
+Протестируйте K-means с разным количеством главных компонент (1-6).
+
+
+```{r kmeans-optimization}
+set.seed(42)
+
+kmeans_grid <- data.frame(numPCs = 1:6)
+
+kmeans_grid$ChiSq <- sapply(kmeans_grid$numPCs, function(n) {
+  PCs <- pca_result$x[, 1:n, drop = FALSE]
+  km  <- kmeans(PCs, centers = 2, nstart = 25)
+  chisq.test(table(km$cluster, target))$statistic
+}) |> round(2)
+
+kmeans_grid |> arrange(desc(ChiSq))
+
+# Лучшая модель K-means
+best_k_n <- kmeans_grid$numPCs[which.max(kmeans_grid$ChiSq)]
+kmeans_best <- kmeans(pca_result$x[, 1:best_k_n, drop = FALSE],
+                      centers = 2, nstart = 25)
+
+table(Кластер = kmeans_best$cluster, Диагноз = target)
+```
+
+## Вопрос 8: Оптимизация K-Means
+
+**Вопрос:** Какое количество главных компонент даёт наилучшую кластеризацию основываясь на Хи-квадрат?
+
+**Ответ:** 3
+
+
+## Вопрос 9: Сравнение методов кластеризации
+
+**Вопрос:** На основе статистики χ² (Chi-squared), какой метод и с каким количеством главных компонент дает наилучший результат классификации?
+
+
+**Ответ:**  K-means на 3 главных компонентах, χ² = 753.05.
+
+
+# Визуализация лучшей кластеризации
+
+Постройте два биплота fviz_pca_biplot() рядом:  
+1) С окраской по реальному диагнозу  
+2) С окраской по кластерам лучшего метода  
+Используйте gridExtra::grid.arrange(..., ncol = 2) для размещения графиков  
+
+```{r diagnosis-comparison, fig.width=14, fig.height=6}
+set.seed(42)
+kmeans_best <- kmeans(pca_result$x[, 1:3], centers = 2, nstart = 25)
+
+# 1) Окраска по реальному диагнозу
+p_diag <- fviz_pca_biplot(pca_result,
+                          geom = "point",
+                          col.ind = target,
+                          palette = c("#FA425A", "#336099"),
+                          alpha.ind = 0.5,
+                          col.var = "black",
+                          repel = TRUE,
+                          legend.title = "Диагноз",
+                          title = "Реальный диагноз")
+
+# 2) Окраска по кластерам K-means (3 PC)
+p_clust <- fviz_pca_biplot(pca_result,
+                           geom = "point",
+                           col.ind = factor(kmeans_best$cluster),
+                           palette = c("#F6BC59", "#1E9D8A"),
+                           alpha.ind = 0.5,
+                           col.var = "black",
+                           repel = TRUE,
+                           legend.title = "Кластер",
+                           title = "K-means (3 PC), χ² = 753.05")
+
+gridExtra::grid.arrange(p_diag, p_clust, ncol = 2)
+```
+
+# Дополнительно: Попробуйте построить UMAP на исходном датасете
+
+```{r}
+umap_config <- umap.defaults
+umap_config$n_neighbors <- 15
+umap_config$min_dist <- 0.1
+umap_config$random_state <- 42
+
+umap_result <- umap(data_scale_out, config = umap_config)
+
+data.frame(UMAP1 = umap_result$layout[, 1],
+           UMAP2 = umap_result$layout[, 2],
+           Diagnosis = target) |>
+  ggplot(aes(UMAP1, UMAP2, color = Diagnosis)) +
+    geom_point(alpha = 0.5, size = 1.5) +
+    scale_color_manual(values = c("#50B0A2", "#EC8C50")) +
+    labs(title = "UMAP") +
+    theme_minimal()
+```
+
+![Well done](https://media.makeameme.org/created/well-done-82c060d015.jpg)

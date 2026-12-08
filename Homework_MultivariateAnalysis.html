@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru" xml:lang="ru"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Потапенко Евгений">
+
+<title>Домашнее задание: Многомерный анализ данных</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Homework_MultivariateAnalysis_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Homework_MultivariateAnalysis_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Homework_MultivariateAnalysis_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Homework_MultivariateAnalysis_files/libs/quarto-html/popper.min.js"></script>
+<script src="Homework_MultivariateAnalysis_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Homework_MultivariateAnalysis_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Homework_MultivariateAnalysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Homework_MultivariateAnalysis_files/libs/quarto-html/quarto-syntax-highlighting-12757e4b7af482b2d9c5bd8860d2b707.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Homework_MultivariateAnalysis_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Homework_MultivariateAnalysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Homework_MultivariateAnalysis_files/libs/bootstrap/bootstrap-9a92296f570ed4212a43c1125bc6fc12.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Содержание</h2>
+   
+  <ul>
+  <li><a href="#введение" id="toc-введение" class="nav-link active" data-scroll-target="#введение"><span class="header-section-number">1</span> Введение</a>
+  <ul class="collapse">
+  <li><a href="#о-датасете" id="toc-о-датасете" class="nav-link" data-scroll-target="#о-датасете"><span class="header-section-number">1.1</span> О датасете</a></li>
+  <li><a href="#задачи-домашнего-задания" id="toc-задачи-домашнего-задания" class="nav-link" data-scroll-target="#задачи-домашнего-задания"><span class="header-section-number">1.2</span> Задачи домашнего задания</a></li>
+  </ul></li>
+  <li><a href="#загрузка-и-подготовка-данных" id="toc-загрузка-и-подготовка-данных" class="nav-link" data-scroll-target="#загрузка-и-подготовка-данных"><span class="header-section-number">2</span> Загрузка и подготовка данных</a>
+  <ul class="collapse">
+  <li><a href="#загрузка-датасета" id="toc-загрузка-датасета" class="nav-link" data-scroll-target="#загрузка-датасета"><span class="header-section-number">2.1</span> Загрузка датасета</a></li>
+  </ul></li>
+  <li><a href="#исследовательский-анализ-данных-eda" id="toc-исследовательский-анализ-данных-eda" class="nav-link" data-scroll-target="#исследовательский-анализ-данных-eda"><span class="header-section-number">3</span> Исследовательский анализ данных (EDA)</a>
+  <ul class="collapse">
+  <li><a href="#визуализация-взаимосвязей-между-переменными" id="toc-визуализация-взаимосвязей-между-переменными" class="nav-link" data-scroll-target="#визуализация-взаимосвязей-между-переменными"><span class="header-section-number">3.1</span> Визуализация взаимосвязей между переменными</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-1-анализ-распределений" id="toc-вопрос-1-анализ-распределений" class="nav-link" data-scroll-target="#вопрос-1-анализ-распределений"><span class="header-section-number">3.1.1</span> Вопрос 1: Анализ распределений</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#предобработка-данных" id="toc-предобработка-данных" class="nav-link" data-scroll-target="#предобработка-данных"><span class="header-section-number">4</span> Предобработка данных</a>
+  <ul class="collapse">
+  <li><a href="#логарифмирование-переменных" id="toc-логарифмирование-переменных" class="nav-link" data-scroll-target="#логарифмирование-переменных"><span class="header-section-number">4.1</span> Логарифмирование переменных</a></li>
+  <li><a href="#масштабирование-данных" id="toc-масштабирование-данных" class="nav-link" data-scroll-target="#масштабирование-данных"><span class="header-section-number">4.2</span> Масштабирование данных</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-2-идентификация-аутлайеров" id="toc-вопрос-2-идентификация-аутлайеров" class="nav-link" data-scroll-target="#вопрос-2-идентификация-аутлайеров"><span class="header-section-number">4.2.1</span> Вопрос 2: Идентификация аутлайеров</a></li>
+  </ul></li>
+  <li><a href="#замена-аутлайеров" id="toc-замена-аутлайеров" class="nav-link" data-scroll-target="#замена-аутлайеров"><span class="header-section-number">4.3</span> Замена аутлайеров</a></li>
+  <li><a href="#визуализация-обработанных-данных-ggpairs" id="toc-визуализация-обработанных-данных-ggpairs" class="nav-link" data-scroll-target="#визуализация-обработанных-данных-ggpairs"><span class="header-section-number">4.4</span> Визуализация обработанных данных ggpairs</a></li>
+  </ul></li>
+  <li><a href="#метод-главных-компонент-pca" id="toc-метод-главных-компонент-pca" class="nav-link" data-scroll-target="#метод-главных-компонент-pca"><span class="header-section-number">5</span> Метод главных компонент (PCA)</a>
+  <ul class="collapse">
+  <li><a href="#применение-pca" id="toc-применение-pca" class="nav-link" data-scroll-target="#применение-pca"><span class="header-section-number">5.1</span> Применение PCA</a></li>
+  <li><a href="#биплот-визуализация-pca" id="toc-биплот-визуализация-pca" class="nav-link" data-scroll-target="#биплот-визуализация-pca"><span class="header-section-number">5.2</span> Биплот: визуализация PCA</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-3-интерпретация-биплота" id="toc-вопрос-3-интерпретация-биплота" class="nav-link" data-scroll-target="#вопрос-3-интерпретация-биплота"><span class="header-section-number">5.2.1</span> Вопрос 3: Интерпретация биплота</a></li>
+  <li><a href="#вопрос-4-объясненная-вариация" id="toc-вопрос-4-объясненная-вариация" class="nav-link" data-scroll-target="#вопрос-4-объясненная-вариация"><span class="header-section-number">5.2.2</span> Вопрос 4: Объясненная вариация</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#выбор-оптимального-числа-компонент" id="toc-выбор-оптимального-числа-компонент" class="nav-link" data-scroll-target="#выбор-оптимального-числа-компонент"><span class="header-section-number">6</span> Выбор оптимального числа компонент</a>
+  <ul class="collapse">
+  <li><a href="#метод-локтя-scree-plot" id="toc-метод-локтя-scree-plot" class="nav-link" data-scroll-target="#метод-локтя-scree-plot"><span class="header-section-number">6.1</span> Метод локтя (Scree Plot)</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-5-метод-локтя" id="toc-вопрос-5-метод-локтя" class="nav-link" data-scroll-target="#вопрос-5-метод-локтя"><span class="header-section-number">6.1.1</span> Вопрос 5: Метод локтя</a></li>
+  </ul></li>
+  <li><a href="#метод-кайзера" id="toc-метод-кайзера" class="nav-link" data-scroll-target="#метод-кайзера"><span class="header-section-number">6.2</span> Метод Кайзера</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-6-метод-кайзера" id="toc-вопрос-6-метод-кайзера" class="nav-link" data-scroll-target="#вопрос-6-метод-кайзера"><span class="header-section-number">6.2.1</span> Вопрос 6: Метод Кайзера</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#интерпретация-главных-компонент" id="toc-интерпретация-главных-компонент" class="nav-link" data-scroll-target="#интерпретация-главных-компонент"><span class="header-section-number">7</span> Интерпретация главных компонент</a>
+  <ul class="collapse">
+  <li><a href="#корреляции-переменных-с-главными-компонентами" id="toc-корреляции-переменных-с-главными-компонентами" class="nav-link" data-scroll-target="#корреляции-переменных-с-главными-компонентами"><span class="header-section-number">7.1</span> Корреляции переменных с главными компонентами</a>
+  <ul class="collapse">
+  <li><a href="#вопрос-7-интерпретация-компонент" id="toc-вопрос-7-интерпретация-компонент" class="nav-link" data-scroll-target="#вопрос-7-интерпретация-компонент"><span class="header-section-number">7.1.1</span> Вопрос 7: Интерпретация компонент</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#кластеризация" id="toc-кластеризация" class="nav-link" data-scroll-target="#кластеризация"><span class="header-section-number">8</span> Кластеризация</a>
+  <ul class="collapse">
+  <li><a href="#иерархическая-кластеризация" id="toc-иерархическая-кластеризация" class="nav-link" data-scroll-target="#иерархическая-кластеризация"><span class="header-section-number">8.1</span> Иерархическая кластеризация</a>
+  <ul class="collapse">
+  <li><a href="#подбор-оптимальных-параметров" id="toc-подбор-оптимальных-параметров" class="nav-link" data-scroll-target="#подбор-оптимальных-параметров"><span class="header-section-number">8.1.1</span> Подбор оптимальных параметров</a></li>
+  </ul></li>
+  <li><a href="#k-means-кластеризация" id="toc-k-means-кластеризация" class="nav-link" data-scroll-target="#k-means-кластеризация"><span class="header-section-number">8.2</span> K-means кластеризация</a></li>
+  <li><a href="#вопрос-8-оптимизация-k-means" id="toc-вопрос-8-оптимизация-k-means" class="nav-link" data-scroll-target="#вопрос-8-оптимизация-k-means"><span class="header-section-number">8.3</span> Вопрос 8: Оптимизация K-Means</a></li>
+  <li><a href="#вопрос-9-сравнение-методов-кластеризации" id="toc-вопрос-9-сравнение-методов-кластеризации" class="nav-link" data-scroll-target="#вопрос-9-сравнение-методов-кластеризации"><span class="header-section-number">8.4</span> Вопрос 9: Сравнение методов кластеризации</a></li>
+  </ul></li>
+  <li><a href="#визуализация-лучшей-кластеризации" id="toc-визуализация-лучшей-кластеризации" class="nav-link" data-scroll-target="#визуализация-лучшей-кластеризации"><span class="header-section-number">9</span> Визуализация лучшей кластеризации</a></li>
+  <li><a href="#дополнительно-попробуйте-построить-umap-на-исходном-датасете" id="toc-дополнительно-попробуйте-построить-umap-на-исходном-датасете" class="nav-link" data-scroll-target="#дополнительно-попробуйте-построить-umap-на-исходном-датасете"><span class="header-section-number">10</span> Дополнительно: Попробуйте построить UMAP на исходном датасете</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Другие форматы</h2><ul><li><a href="Homework_MultivariateAnalysis.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Домашнее задание: Многомерный анализ данных</h1>
+<p class="subtitle lead">Метаболический синдром - применение PCA и методов кластеризации</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Автор</div>
+    <div class="quarto-title-meta-contents">
+             <p>Потапенко Евгений </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Дата публикации</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">8 декабря 2026 г.</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="введение" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Введение</h1>
+<section id="о-датасете" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="о-датасете"><span class="header-section-number">1.1</span> О датасете</h2>
+<p>В этом домашнем задании мы будем работать с датасетом <strong>Metabolic Syndrome</strong>, содержащим клинические и биохимические показатели пациентов.</p>
+<p><strong>Метаболический синдром</strong> - это комплекс взаимосвязанных нарушений обмена веществ, включающий ожирение, инсулинорезистентность, дислипидемию и артериальную гипертензию. Этот синдром значительно повышает риск развития сердечно-сосудистых заболеваний и диабета 2 типа.</p>
+<p>Датасет включает следующие показатели:</p>
+<ul>
+<li><strong>Антропометрические данные</strong>: возраст, окружность талии, ИМТ</li>
+<li><strong>Метаболические показатели</strong>: уровень глюкозы, триглицеридов, холестерина (HDL)</li>
+<li><strong>Биохимические маркеры</strong>: альбумин в моче (UrAlbCr)</li>
+<li><strong>Социально-экономический статус</strong>: уровень дохода (Его мы не будем использовать в анализе)</li>
+</ul>
+<p>Цель работы - применить методы многомерного анализа (PCA) и кластеризации для выявления структуры данных и классификации пациентов по наличию метаболического синдрома.</p>
+</section>
+<section id="задачи-домашнего-задания" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="задачи-домашнего-задания"><span class="header-section-number">1.2</span> Задачи домашнего задания</h2>
+<ol type="1">
+<li>Провести исследовательский анализ данных (EDA)</li>
+<li>Выполнить предобработку и масштабирование данных</li>
+<li>Применить методы снижения размерности (PCA, UMAP)</li>
+<li>Определить оптимальное количество главных компонент</li>
+<li>Интерпретировать результаты PCA</li>
+<li>Применить методы кластеризации (иерархическая, K-means)</li>
+<li>Сравнить качество кластеризации различными методами</li>
+</ol>
+</section>
+</section>
+<section id="загрузка-и-подготовка-данных" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Загрузка и подготовка данных</h1>
+<section id="загрузка-датасета" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="загрузка-датасета"><span class="header-section-number">2.1</span> Загрузка датасета</h2>
+<p>Зарегистрируйтесь на платформе Kaggle и скачайте датасет: <a href="https://www.kaggle.com/datasets/antimoni/metabolic-syndrome">Metabolic Syndrome Dataset</a></p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>file <span class="ot">&lt;-</span> <span class="st">'data/Metabolic Syndrome.csv'</span> <span class="co"># Обозначьте актуальный путь к файлу</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Загрузка данных</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">fread</span>(file) <span class="sc">|&gt;</span> </span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>seqn, <span class="sc">-</span>Sex, <span class="sc">-</span>Marital, <span class="sc">-</span>Race, <span class="sc">-</span>Albuminuria, <span class="sc">-</span>Income)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Удаление пропущенных значений</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> <span class="fu">na.omit</span>()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Сохранение целевой переменной</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> data<span class="sc">$</span>MetabolicSyndrome <span class="sc">|&gt;</span> <span class="fu">as.factor</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span>MetabolicSyndrome <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Проверка размерности</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Размер датасета:"</span>, <span class="fu">nrow</span>(data), <span class="st">"наблюдений,"</span>, <span class="fu">ncol</span>(data), <span class="st">"переменных</span><span class="sc">\n\n</span><span class="st">"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Размер датасета: 2311 наблюдений, 8 переменных</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Распределение классов:</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Распределение классов:</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(target)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>target
+   0    1 
+1508  803 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="исследовательский-анализ-данных-eda" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Исследовательский анализ данных (EDA)</h1>
+<section id="визуализация-взаимосвязей-между-переменными" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="визуализация-взаимосвязей-между-переменными"><span class="header-section-number">3.1</span> Визуализация взаимосвязей между переменными</h2>
+<p>Для комплексного анализа взаимосвязей между всеми переменными используем функцию <code>ggpairs()</code>, которая строит матрицу диаграмм рассеяния, гистограмм и коэффициентов корреляции.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggpairs</span>(data, <span class="at">progress =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/ggpairs-initial-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="вопрос-1-анализ-распределений" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="вопрос-1-анализ-распределений"><span class="header-section-number">3.1.1</span> Вопрос 1: Анализ распределений</h3>
+<p><strong>Вопрос:</strong> Какие переменные имеют правостороннюю асимметрию (скошены вправо, имеют длинный хвост вправо)?</p>
+<p><strong>Ответ:</strong> Больше всего ассиметрии у <em>UrAlbCr</em> (соотношение альбумин/креатинин в моче), т.к. почти все значения сосредоточены вокруг нуля, а отдельные наблюдения доходят до 4500. <em>Triglycerides</em> имеет самый длинный хвост вправо (в основном наблюдения от 0 до 300, но хвост до 1500). <em>BloodGlucose</em> тоже имеет сильную ассиметрию. HDL, BMI и WaistCirc имеют ассиметрию уже слабее. UricAcid самое нормальное распределение из всех. Age не имеет ассиметрии.</p>
+</section>
+</section>
+</section>
+<section id="предобработка-данных" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Предобработка данных</h1>
+<section id="логарифмирование-переменных" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="логарифмирование-переменных"><span class="header-section-number">4.1</span> Логарифмирование переменных</h2>
+<p>Для переменных с сильной правосторонней асимметрией применяем логарифмическое преобразование, которое помогает: - Нормализовать распределение - Уменьшить влияние выбросов - Стабилизировать дисперсию</p>
+<p>Применяем <code>log1p()</code> (логарифм с добавлением 1), чтобы избежать проблем с нулевыми значениями:</p>
+<p><strong>Что нужно сделать:</strong> переменная <code>UrAlbCr</code> в коде ниже уже прологарифмирована. По графику <code>ggpairs()</code> из предыдущего раздела выберите <strong>ещё две переменные с самой сильной правосторонней асимметрией</strong> (самый длинный правый хвост по сравнению с шириной основного пика) и прологарифмируйте их тоже. Остальные переменные не преобразуйте, чтобы результаты были сравнимы.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Логарифмируем UrAlbCr (переменную с наиболее выраженной асимметрией)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span>UrAlbCr <span class="ot">&lt;-</span> data<span class="sc">$</span>UrAlbCr <span class="sc">|&gt;</span> <span class="fu">log1p</span>()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Ваш код здесь: замените ____ на названия двух переменных</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span><span class="st">`</span><span class="at">Triglycerides</span><span class="st">`</span> <span class="ot">&lt;-</span> data<span class="sc">$</span><span class="st">`</span><span class="at">Triglycerides</span><span class="st">`</span> <span class="sc">|&gt;</span> <span class="fu">log1p</span>()</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span><span class="st">`</span><span class="at">BloodGlucose</span><span class="st">`</span> <span class="ot">&lt;-</span> data<span class="sc">$</span><span class="st">`</span><span class="at">BloodGlucose</span><span class="st">`</span> <span class="sc">|&gt;</span> <span class="fu">log1p</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="масштабирование-данных" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="масштабирование-данных"><span class="header-section-number">4.2</span> Масштабирование данных</h2>
+<p>Для корректной работы методов многомерного анализа необходимо стандартизировать данные (масштабирование к нулевому среднему и единичной дисперсии).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Центрирование (среднее = 0) и шкалирование (SD = 1)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>data_scale <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> <span class="fu">scale</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="вопрос-2-идентификация-аутлайеров" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="вопрос-2-идентификация-аутлайеров"><span class="header-section-number">4.2.1</span> Вопрос 2: Идентификация аутлайеров</h3>
+<p><strong>Вопрос:</strong> Какие переменные имеют аутлайеры (выбросы &gt; 3SD или &lt; -3SD)? Отразите диапазон (range) каждой переменной в шкалированном датасете в виде таблицы/матрицы.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ±3 SD</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>outliers_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Min =</span> <span class="fu">apply</span>(data_scale, <span class="dv">2</span>, min),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Max =</span> <span class="fu">apply</span>(data_scale, <span class="dv">2</span>, max),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">N_below_3SD =</span> <span class="fu">colSums</span>(data_scale <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">3</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">N_above_3SD =</span> <span class="fu">colSums</span>(data_scale <span class="sc">&gt;</span>  <span class="dv">3</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Has_outliers =</span> N_below_3SD <span class="sc">+</span> N_above_3SD <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>outliers_table</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Min  Max N_below_3SD N_above_3SD Has_outliers
+Age           -1.62 1.81           0           0            0
+WaistCirc     -2.59 4.78           0          17            1
+BMI           -2.33 6.09           0          29            1
+UrAlbCr       -1.40 5.69           0          54            1
+UricAcid      -2.57 4.07           0          14            1
+BloodGlucose  -4.26 5.66           2          65            1
+HDL           -2.62 6.44           0          16            1
+Triglycerides -2.57 4.91           0          18            1</code></pre>
+</div>
+</div>
+<p><strong>Ответ:</strong> Аутлайеры есть у всех переменных, кроме Age.</p>
+<p>WaistCirc [−2.59; 4.78] у него 17 аутлайеров &gt; +3 SD</p>
+<p>BMI [−2.33; 6.09] у него 29 аутлайеров &gt; +3 SD</p>
+<p>UrAlbCr [−1.40; 5.69] у него 54 аутлайеров &gt; +3 SD</p>
+<p>UricAcid [−2.57; 4.07] у него 14 аутлайеров &gt; +3 SD</p>
+<p>BloodGlucose [−4.26; 5.66] у него 65 аутлайеров &gt; +3 SD и 2 аутлайера &lt; −3 SD</p>
+<p>HDL [−2.62; 6.44] у него 16 аутлайеров &gt; +3 SD</p>
+<p>Triglycerides [−2.57; 4.91] у него 18 аутлайеров &gt; +3 SD</p>
+<p>Больше всего выбросов у BloodGlucose (67) и UrAlbCr (54). Самые экстремальные значения по величине у HDL (до 6.44 SD) и BMI (до 6.09 SD).</p>
+</section>
+</section>
+<section id="замена-аутлайеров" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="замена-аутлайеров"><span class="header-section-number">4.3</span> Замена аутлайеров</h2>
+<p>Для уменьшения влияния экстремальных значений примените замену значений &gt;3SD на 3 и &lt;-3SD на -3:</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>data_scale_out <span class="ot">&lt;-</span> data_scale</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>data_scale_out[data_scale_out <span class="sc">&gt;</span>  <span class="dv">3</span>] <span class="ot">&lt;-</span>  <span class="dv">3</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>data_scale_out[data_scale_out <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">3</span>] <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">3</span></span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="визуализация-обработанных-данных-ggpairs" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="визуализация-обработанных-данных-ggpairs"><span class="header-section-number">4.4</span> Визуализация обработанных данных ggpairs</h2>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>data_scale_out <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggpairs</span>(<span class="at">progress =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/ggpairs-scaled-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="метод-главных-компонент-pca" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Метод главных компонент (PCA)</h1>
+<section id="применение-pca" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="применение-pca"><span class="header-section-number">5.1</span> Применение PCA</h2>
+<p>Метод главных компонент (PCA) - это линейное преобразование данных в новую систему координат, где: - Первая главная компонента объясняет максимальную долю вариации - Каждая последующая компонента объясняет максимум оставшейся вариации - Все компоненты ортогональны (некоррелированы) друг другу</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pca_result <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(data_scale_out,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">center =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">scale. =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="биплот-визуализация-pca" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="биплот-визуализация-pca"><span class="header-section-number">5.2</span> Биплот: визуализация PCA</h2>
+<p>Биплот одновременно показывает: - <strong>Наблюдения</strong> (пациенты) - точки, окрашенные по диагнозу - <strong>Переменные</strong> - стрелки, указывающие направление максимального изменения</p>
+<p>Постройте биплот используя fviz_pca_biplot(). Окрасьте точки по переменной target (диагноз)</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_biplot</span>(pca_result,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">geom =</span> <span class="st">"point"</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">col.ind =</span> target,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">palette =</span> <span class="fu">c</span>(<span class="st">"#E6C65C"</span>, <span class="st">"#99301F"</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">alpha.ind =</span> <span class="fl">0.5</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">col.var =</span> <span class="st">"#6EA4B1"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">repel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">legend.title =</span> <span class="st">"MetSyn"</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">title =</span> <span class="st">"PCA биплот"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/biplot-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_contrib</span>(pca_result, <span class="at">choice =</span> <span class="st">"var"</span>, <span class="at">axes =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/biplot-1-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_contrib</span>(pca_result, <span class="at">choice =</span> <span class="st">"var"</span>, <span class="at">axes =</span> <span class="dv">2</span>) </span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/biplot-1-3.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="вопрос-3-интерпретация-биплота" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="вопрос-3-интерпретация-биплота"><span class="header-section-number">5.2.1</span> Вопрос 3: Интерпретация биплота</h3>
+<p><strong>Вопрос 3.1:</strong> Какие две переменные вносят наибольший вклад в PC2?</p>
+<p><strong>Ответ:</strong> Самые длинные стрелки у Age и UrAlbCr</p>
+<p><strong>Вопрос 3.2:</strong> Какие три переменные вносят наибольший вклад в PC1?</p>
+<p><strong>Ответ:</strong> Самые длинные стрелки у WaistCirc, BMI и Triglycerides</p>
+<p><strong>Вопрос 3.3:</strong> Опишите, как в пространстве главных компонент разделяются наблюдения на основе диагноза. Какие 5 переменных вносят наибольший вклад в разделение пациентов с метаболическим синдромом и без него?</p>
+<p><strong>Ответ:</strong> Пациенты разделяются в основном вдоль PC1. Без метаболического синдрома (0) располагаются слева, с синдромом (1) справа. Обе группы распределены по вертикали одинаково, поэтому PC2 почти не участвует в разделении. В центре, около PC1 ≈ 0–1, группы заметно перекрываются.</p>
+</section>
+<section id="вопрос-4-объясненная-вариация" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="вопрос-4-объясненная-вариация"><span class="header-section-number">5.2.2</span> Вопрос 4: Объясненная вариация</h3>
+<p><strong>Вопрос 4.1:</strong> Сколько главных компонент необходимо для объяснения 90% вариации исходного датасета?</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Краткая информация</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(pca_result)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Importance of components:
+                          PC1    PC2    PC3    PC4     PC5     PC6     PC7
+Standard deviation     1.6432 1.1177 1.0096 0.8846 0.80077 0.71360 0.66065
+Proportion of Variance 0.3645 0.1687 0.1376 0.1056 0.08657 0.06875 0.05892
+Cumulative Proportion  0.3645 0.5332 0.6708 0.7764 0.86301 0.93176 0.99068
+                           PC8
+Standard deviation     0.26269
+Proportion of Variance 0.00932
+Cumulative Proportion  1.00000</code></pre>
+</div>
+</div>
+<p><strong>Ответ:</strong> Для перехода 90% нужны 6 главных компонент.</p>
+<p><strong>Вопрос 4.2:</strong> Какой процент вариации объясняют первые 3 главные компоненты?</p>
+<p><strong>Ответ:</strong> 67.08%</p>
+</section>
+</section>
+</section>
+<section id="выбор-оптимального-числа-компонент" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Выбор оптимального числа компонент</h1>
+<section id="метод-локтя-scree-plot" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="метод-локтя-scree-plot"><span class="header-section-number">6.1</span> Метод локтя (Scree Plot)</h2>
+<p>Метод локтя помогает определить, после какой компоненты добавление новых компонент дает незначительный прирост объясненной вариации.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_eig</span>(pca_result, </span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">addlabels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">ncp =</span> <span class="dv">10</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">main =</span> <span class="st">"Scree plot: доля объясненной дисперсии"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/scree-plot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="вопрос-5-метод-локтя" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="вопрос-5-метод-локтя"><span class="header-section-number">6.1.1</span> Вопрос 5: Метод локтя</h3>
+<p><strong>Вопрос:</strong> Используя метод локтя, определите оптимальное количество главных компонент. Какой процент вариации они объясняют?</p>
+<p><strong>Ответ:</strong> 2 компоненты, они объясняют 53.3% вариации (36.5% + 16.9%). Излом графика приходится на PC2.</p>
+</section>
+</section>
+<section id="метод-кайзера" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="метод-кайзера"><span class="header-section-number">6.2</span> Метод Кайзера</h2>
+<p>Метод Кайзера (Kaiser criterion) основан на собственных значениях (eigenvalues).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>eigenvalues <span class="ot">=</span> pca_result<span class="sc">$</span>sdev <span class="sc">^</span> <span class="dv">2</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(eigenvalues) <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"PC"</span>, <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(eigenvalues))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>eigenvalues <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code> PC1  PC2  PC3  PC4  PC5  PC6  PC7  PC8 
+2.70 1.25 1.02 0.78 0.64 0.51 0.44 0.07 </code></pre>
+</div>
+</div>
+<section id="вопрос-6-метод-кайзера" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="вопрос-6-метод-кайзера"><span class="header-section-number">6.2.1</span> Вопрос 6: Метод Кайзера</h3>
+<p><strong>Вопрос:</strong> Сколько главных компонент метод Кайзера рекомендует использовать для дальнейшего анализа?</p>
+<p><strong>Ответ:</strong> 3 компоненты. Собственное значение больше 1 только у PC1, PC2 и PC3.</p>
+<p><strong>Практические рекомендации:</strong></p>
+<ol type="1">
+<li><strong>Цель анализа имеет значение:</strong>
+<ul>
+<li>Для <strong>кластеризации</strong> часто достаточно 3-4 компонент, объясняющих основные паттерны</li>
+<li>Для <strong>предсказательного моделирования</strong> (например, линейной регрессии) может потребоваться больше компонент</li>
+<li>Для <strong>визуализации</strong> обычно используют 2-3 компоненты</li>
+</ul></li>
+<li><strong>Сложность данных:</strong>
+<ul>
+<li>В нашем датасете относительно простая структура (~10 переменных)</li>
+<li>В более сложных датасетах (&gt;50 переменных) может потребоваться больше компонент</li>
+</ul></li>
+<li><strong>Эмпирическая проверка:</strong>
+<ul>
+<li>Оптимальное количество компонент можно проверить, оценивая качество последующей кластеризации</li>
+<li>В данном задании мы проверим различные варианты</li>
+</ul></li>
+</ol>
+<p><strong>Для нашего анализа:</strong> Мы будем исследовать варианты с разным количеством компонент и выберем оптимальное на основе качества кластеризации.</p>
+</section>
+</section>
+</section>
+<section id="интерпретация-главных-компонент" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Интерпретация главных компонент</h1>
+<section id="корреляции-переменных-с-главными-компонентами" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="корреляции-переменных-с-главными-компонентами"><span class="header-section-number">7.1</span> Корреляции переменных с главными компонентами</h2>
+<p>Для понимания биологического смысла главных компонент необходимо проанализировать, какие исходные переменные вносят наибольший вклад в каждую компоненту.</p>
+<p>Вычислите корреляции между исходными переменными и главными компонентами. Создайте тепловую карту используя pheatmap().</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>var_cor <span class="ot">&lt;-</span> <span class="fu">cor</span>(data_scale_out, pca_result<span class="sc">$</span>x)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pheatmap</span>(var_cor,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">cluster_rows =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">cluster_cols =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">display_numbers =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">number_format =</span> <span class="st">"%.2f"</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">fontsize_number =</span> <span class="dv">7</span>,</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">color =</span> <span class="fu">colorRampPalette</span>(<span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"white"</span>, <span class="st">"red"</span>))(<span class="dv">100</span>),</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="at">length.out =</span> <span class="dv">101</span>),</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">main =</span> <span class="st">"Корреляция переменных с главными компонентами"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/var-correlation-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="вопрос-7-интерпретация-компонент" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="вопрос-7-интерпретация-компонент"><span class="header-section-number">7.1.1</span> Вопрос 7: Интерпретация компонент</h3>
+<p><strong>Вопрос:</strong> Какие две переменные наиболее сильно коррелируют с каждой из первых трех главных компонент (PC1, PC2, PC3)?</p>
+<p><strong>Ответ:</strong></p>
+<pre><code>PC1:
+- Переменная 1: WaistCirc (корреляция: 0.87)
+- Переменная 2: BMI (корреляция: 0.79)
+
+PC2:
+- Переменная 1: Age (корреляция: 0.80)
+- Переменная 2: UrAlbCr (корреляция: 0.59)
+
+PC3:
+- Переменная 1: Triglycerides (корреляция: 0.58)
+- Переменная 2: BMI (корреляция: −0.53)</code></pre>
+</section>
+</section>
+</section>
+<section id="кластеризация" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Кластеризация</h1>
+<section id="иерархическая-кластеризация" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="иерархическая-кластеризация"><span class="header-section-number">8.1</span> Иерархическая кластеризация</h2>
+<p>Примените иерархическую кластеризацию, постройте матрицу сопряженности и оцените совпадение предсказанных классов и диагноза с помощью Хи-квадрата.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="do">####################### Параметры</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>numPCs <span class="ot">=</span> <span class="dv">1</span> <span class="co">#1:6</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>distMethod <span class="ot">=</span> <span class="st">'euclidean'</span> <span class="co"># 'euclidean'/'manhattan'</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>hclustMethod <span class="ot">=</span> <span class="st">'ward.D2'</span><span class="co"># 'complete'/'ward.D2'/'average'</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="do">#######################</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>PCs <span class="ot">=</span> pca_result<span class="sc">$</span>x[,<span class="dv">1</span><span class="sc">:</span>numPCs]</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>hclust_pc6 <span class="ot">&lt;-</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    PCs <span class="sc">|&gt;</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dist</span>(<span class="at">method =</span> distMethod) <span class="sc">|&gt;</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hclust</span>(<span class="at">method =</span> hclustMethod)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>hclusters_pc6_2 <span class="ot">&lt;-</span> <span class="fu">cutree</span>(hclust_pc6, <span class="dv">2</span>)</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Посчитаем матрицу сопряженности</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>contingency_table <span class="ot">&lt;-</span> <span class="fu">table</span>(Кластер <span class="ot">=</span> hclusters_pc6_2, Диагноз <span class="ot">=</span> target)</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>contingency_table</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Диагноз
+Кластер    0    1
+      1 1136  125
+      2  372  678</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>chi2_test <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(contingency_table)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(chi2_test)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test with Yates' continuity correction
+
+data:  contingency_table
+X-squared = 752.52, df = 1, p-value &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<section id="подбор-оптимальных-параметров" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="подбор-оптимальных-параметров"><span class="header-section-number">8.1.1</span> Подбор оптимальных параметров</h3>
+<p>Протестируйте различные комбинации и выберите ту которая даёт лучшую кластеризацию на основне Хи-квадрата:<br>
+- Количество главных компонент: 1-6 (<strong>numPCs</strong>)<br>
+- Метрики расстояния: euclidean, manhattan (<strong>distMethod</strong>)<br>
+- Методы связывания: ward.D2, complete, average (<strong>hclustMethod</strong>)<br>
+Сведите все комбинации в одну таблицу: число компонент, метрика, метод, Хи-квадрат.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Все комбинации параметров</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>hclust_grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">numPCs =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">distMethod =</span> <span class="fu">c</span>(<span class="st">"euclidean"</span>, <span class="st">"manhattan"</span>),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">hclustMethod =</span> <span class="fu">c</span>(<span class="st">"ward.D2"</span>, <span class="st">"complete"</span>, <span class="st">"average"</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Для каждой комбинации — кластеризация на 2 кластера и Хи-квадрат</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>hclust_grid<span class="sc">$</span>ChiSq <span class="ot">&lt;-</span> <span class="fu">mapply</span>(<span class="cf">function</span>(n, d, h) {</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  PCs <span class="ot">&lt;-</span> pca_result<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span>n, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  cl  <span class="ot">&lt;-</span> PCs <span class="sc">|&gt;</span> <span class="fu">dist</span>(<span class="at">method =</span> d) <span class="sc">|&gt;</span> <span class="fu">hclust</span>(<span class="at">method =</span> h) <span class="sc">|&gt;</span> <span class="fu">cutree</span>(<span class="dv">2</span>)</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">chisq.test</span>(<span class="fu">table</span>(cl, target))<span class="sc">$</span>statistic</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>}, hclust_grid<span class="sc">$</span>numPCs, hclust_grid<span class="sc">$</span>distMethod, hclust_grid<span class="sc">$</span>hclustMethod)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>hclust_grid <span class="ot">&lt;-</span> hclust_grid <span class="sc">|&gt;</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ChiSq =</span> <span class="fu">round</span>(ChiSq, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(ChiSq))</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>hclust_grid</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   numPCs distMethod hclustMethod  ChiSq
+1       1  euclidean      ward.D2 752.52
+2       1  manhattan      ward.D2 752.52
+3       3  euclidean      ward.D2 734.41
+4       2  manhattan      ward.D2 700.71
+5       5  euclidean      ward.D2 669.96
+6       3  manhattan     complete 644.10
+7       1  euclidean     complete 597.33
+8       1  manhattan     complete 597.33
+9       4  manhattan     complete 594.03
+10      4  euclidean      ward.D2 589.70
+11      2  manhattan     complete 583.70
+12      3  manhattan      ward.D2 518.31
+13      2  euclidean     complete 514.15
+14      2  euclidean      ward.D2 456.41
+15      5  manhattan      ward.D2 431.09
+16      5  euclidean     complete 410.54
+17      4  euclidean     complete 371.60
+18      4  manhattan      ward.D2 356.66
+19      6  euclidean      ward.D2 346.45
+20      6  euclidean     complete 316.18
+21      3  euclidean     complete 265.29
+22      6  manhattan     complete 207.27
+23      4  manhattan      average 200.95
+24      6  manhattan      ward.D2 199.06
+25      5  manhattan     complete 185.75
+26      1  euclidean      average 155.11
+27      1  manhattan      average 155.11
+28      2  euclidean      average 126.54
+29      6  manhattan      average  47.78
+30      3  euclidean      average  15.07
+31      3  manhattan      average  10.99
+32      5  manhattan      average   1.30
+33      2  manhattan      average   0.87
+34      6  euclidean      average   0.43
+35      4  euclidean      average   0.00
+36      5  euclidean      average   0.00</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Лучшая комбинация</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>best_h <span class="ot">&lt;-</span> hclust_grid[<span class="dv">1</span>, ]</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>best_h</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  numPCs distMethod hclustMethod  ChiSq
+1      1  euclidean      ward.D2 752.52</code></pre>
+</div>
+</div>
+<p>и ### Визуализация иерархической кластеризации</p>
+<p>Создайте тепловую карту с иерархической кластеризацией. Используйте оптимальные параметры. Добавьте аннотацию с диагнозами.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>PCs_best <span class="ot">&lt;-</span> pca_result<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span>best_h<span class="sc">$</span>numPCs, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">row.names</span>(PCs_best) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"obs"</span>, <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(PCs_best))</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Кластеры лучшей иерархической модели</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>hclusters_best <span class="ot">&lt;-</span> PCs_best <span class="sc">|&gt;</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dist</span>(<span class="at">method =</span> best_h<span class="sc">$</span>distMethod) <span class="sc">|&gt;</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hclust</span>(<span class="at">method =</span> best_h<span class="sc">$</span>hclustMethod) <span class="sc">|&gt;</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cutree</span>(<span class="dv">2</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>annotation_row <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Diagnosis =</span> target,</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Clusters  =</span> <span class="fu">paste0</span>(<span class="st">"C"</span>, hclusters_best),</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="fu">row.names</span>(PCs_best)</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>ann_colors <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Diagnosis =</span> <span class="fu">c</span>(<span class="st">"0"</span> <span class="ot">=</span> <span class="st">"#29376C"</span>, <span class="st">"1"</span> <span class="ot">=</span> <span class="st">"#99301F"</span>),</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">Clusters  =</span> <span class="fu">c</span>(<span class="st">"C1"</span> <span class="ot">=</span> <span class="st">"#6EA4B1"</span>, <span class="st">"C2"</span> <span class="ot">=</span> <span class="st">"#E6C65C"</span>)</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a><span class="fu">pheatmap</span>(PCs_best,</span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">cluster_rows =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">cluster_cols =</span> best_h<span class="sc">$</span>numPCs <span class="sc">&gt;</span> <span class="dv">1</span>,     <span class="co"># одну колонку кластеризовать нельзя</span></span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a>         <span class="at">clustering_distance_rows =</span> best_h<span class="sc">$</span>distMethod,</span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">clustering_method =</span> best_h<span class="sc">$</span>hclustMethod,</span>
+<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">cutree_rows =</span> <span class="dv">2</span>,</span>
+<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">show_rownames =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a>         <span class="at">annotation_row =</span> annotation_row,</span>
+<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a>         <span class="at">annotation_colors =</span> ann_colors,</span>
+<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">main =</span> <span class="fu">paste0</span>(<span class="st">"HC: "</span>, best_h<span class="sc">$</span>numPCs, <span class="st">" PC, "</span>,</span>
+<span id="cb33-31"><a href="#cb33-31" aria-hidden="true" tabindex="-1"></a>                       best_h<span class="sc">$</span>distMethod, <span class="st">", "</span>, best_h<span class="sc">$</span>hclustMethod))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/heatmap-hierarchical-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="384"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="k-means-кластеризация" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="k-means-кластеризация"><span class="header-section-number">8.2</span> K-means кластеризация</h2>
+<p>Теперь сравним результаты с методом K-means, который использует другой подход к кластеризации.</p>
+<p>Протестируйте K-means с разным количеством главных компонент (1-6).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>kmeans_grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">numPCs =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>kmeans_grid<span class="sc">$</span>ChiSq <span class="ot">&lt;-</span> <span class="fu">sapply</span>(kmeans_grid<span class="sc">$</span>numPCs, <span class="cf">function</span>(n) {</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  PCs <span class="ot">&lt;-</span> pca_result<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span>n, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  km  <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(PCs, <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">25</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">chisq.test</span>(<span class="fu">table</span>(km<span class="sc">$</span>cluster, target))<span class="sc">$</span>statistic</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>kmeans_grid <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(ChiSq))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  numPCs  ChiSq
+1      3 753.05
+2      1 751.85
+3      2 750.04
+4      6 747.04
+5      5 744.04
+6      4 741.06</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Лучшая модель K-means</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>best_k_n <span class="ot">&lt;-</span> kmeans_grid<span class="sc">$</span>numPCs[<span class="fu">which.max</span>(kmeans_grid<span class="sc">$</span>ChiSq)]</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>kmeans_best <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(pca_result<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span>best_k_n, <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>                      <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">25</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(Кластер <span class="ot">=</span> kmeans_best<span class="sc">$</span>cluster, Диагноз <span class="ot">=</span> target)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Диагноз
+Кластер    0    1
+      1 1143  129
+      2  365  674</code></pre>
+</div>
+</div>
+</section>
+<section id="вопрос-8-оптимизация-k-means" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="вопрос-8-оптимизация-k-means"><span class="header-section-number">8.3</span> Вопрос 8: Оптимизация K-Means</h2>
+<p><strong>Вопрос:</strong> Какое количество главных компонент даёт наилучшую кластеризацию основываясь на Хи-квадрат?</p>
+<p><strong>Ответ:</strong> 3</p>
+</section>
+<section id="вопрос-9-сравнение-методов-кластеризации" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="вопрос-9-сравнение-методов-кластеризации"><span class="header-section-number">8.4</span> Вопрос 9: Сравнение методов кластеризации</h2>
+<p><strong>Вопрос:</strong> На основе статистики χ² (Chi-squared), какой метод и с каким количеством главных компонент дает наилучший результат классификации?</p>
+<p><strong>Ответ:</strong> K-means на 3 главных компонентах, χ² = 753.05.</p>
+</section>
+</section>
+<section id="визуализация-лучшей-кластеризации" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Визуализация лучшей кластеризации</h1>
+<p>Постройте два биплота fviz_pca_biplot() рядом:<br>
+1) С окраской по реальному диагнозу<br>
+2) С окраской по кластерам лучшего метода<br>
+Используйте gridExtra::grid.arrange(…, ncol = 2) для размещения графиков</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>kmeans_best <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(pca_result<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">centers =</span> <span class="dv">2</span>, <span class="at">nstart =</span> <span class="dv">25</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) Окраска по реальному диагнозу</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>p_diag <span class="ot">&lt;-</span> <span class="fu">fviz_pca_biplot</span>(pca_result,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">geom =</span> <span class="st">"point"</span>,</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>                          <span class="at">col.ind =</span> target,</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>                          <span class="at">palette =</span> <span class="fu">c</span>(<span class="st">"#FA425A"</span>, <span class="st">"#336099"</span>),</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>                          <span class="at">alpha.ind =</span> <span class="fl">0.5</span>,</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>                          <span class="at">col.var =</span> <span class="st">"black"</span>,</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>                          <span class="at">repel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>                          <span class="at">legend.title =</span> <span class="st">"Диагноз"</span>,</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>                          <span class="at">title =</span> <span class="st">"Реальный диагноз"</span>)</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) Окраска по кластерам K-means (3 PC)</span></span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>p_clust <span class="ot">&lt;-</span> <span class="fu">fviz_pca_biplot</span>(pca_result,</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>                           <span class="at">geom =</span> <span class="st">"point"</span>,</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>                           <span class="at">col.ind =</span> <span class="fu">factor</span>(kmeans_best<span class="sc">$</span>cluster),</span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a>                           <span class="at">palette =</span> <span class="fu">c</span>(<span class="st">"#F6BC59"</span>, <span class="st">"#1E9D8A"</span>),</span>
+<span id="cb38-20"><a href="#cb38-20" aria-hidden="true" tabindex="-1"></a>                           <span class="at">alpha.ind =</span> <span class="fl">0.5</span>,</span>
+<span id="cb38-21"><a href="#cb38-21" aria-hidden="true" tabindex="-1"></a>                           <span class="at">col.var =</span> <span class="st">"black"</span>,</span>
+<span id="cb38-22"><a href="#cb38-22" aria-hidden="true" tabindex="-1"></a>                           <span class="at">repel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb38-23"><a href="#cb38-23" aria-hidden="true" tabindex="-1"></a>                           <span class="at">legend.title =</span> <span class="st">"Кластер"</span>,</span>
+<span id="cb38-24"><a href="#cb38-24" aria-hidden="true" tabindex="-1"></a>                           <span class="at">title =</span> <span class="st">"K-means (3 PC), χ² = 753.05"</span>)</span>
+<span id="cb38-25"><a href="#cb38-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-26"><a href="#cb38-26" aria-hidden="true" tabindex="-1"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p_diag, p_clust, <span class="at">ncol =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/diagnosis-comparison-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1344"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="дополнительно-попробуйте-построить-umap-на-исходном-датасете" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Дополнительно: Попробуйте построить UMAP на исходном датасете</h1>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Код</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>umap_config <span class="ot">&lt;-</span> umap.defaults</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>umap_config<span class="sc">$</span>n_neighbors <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>umap_config<span class="sc">$</span>min_dist <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>umap_config<span class="sc">$</span>random_state <span class="ot">&lt;-</span> <span class="dv">42</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>umap_result <span class="ot">&lt;-</span> <span class="fu">umap</span>(data_scale_out, <span class="at">config =</span> umap_config)</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">UMAP1 =</span> umap_result<span class="sc">$</span>layout[, <span class="dv">1</span>],</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">UMAP2 =</span> umap_result<span class="sc">$</span>layout[, <span class="dv">2</span>],</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">Diagnosis =</span> target) <span class="sc">|&gt;</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(UMAP1, UMAP2, <span class="at">color =</span> Diagnosis)) <span class="sc">+</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#50B0A2"</span>, <span class="st">"#EC8C50"</span>)) <span class="sc">+</span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"UMAP"</span>) <span class="sc">+</span></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Homework_MultivariateAnalysis_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://media.makeameme.org/created/well-done-82c060d015.jpg" class="img-fluid figure-img"></p>
+<figcaption>Well done</figcaption>
+</figure>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Скопировано");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Скопировано");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
